@@ -80,6 +80,20 @@
   .lede{max-width:60ch;color:var(--muted);font-size:clamp(14px,1.5vw,16.5px);margin:0 0 8px}
   .sec-head{margin-bottom:clamp(28px,4vw,44px)}
 
+  /* ---------- figure text alternative ---------- */
+  .readfig{margin:14px 0 0;padding:0 14px;border:1px solid var(--line);border-radius:12px;
+    background:rgba(148,163,184,.045);font-size:12.5px;color:var(--muted)}
+  .readfig summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;
+    padding:10px 0;font-size:12px;letter-spacing:.06em;color:#a9b8d6;user-select:none}
+  .readfig summary::-webkit-details-marker{display:none}
+  .readfig summary::before{content:"▸";color:var(--cyan);font-size:10px;transition:transform .2s;flex:none}
+  .readfig[open] summary::before{transform:rotate(90deg)}
+  .readfig summary:hover{color:#d6e2f7}
+  .readfig p{margin:0 0 12px;line-height:1.85;max-width:72ch}
+  .readfig .rf-tag{font-style:normal;font-size:10px;letter-spacing:.14em;color:var(--cyan);
+    border:1px solid rgba(125,211,252,.35);border-radius:99px;padding:1px 7px;flex:none}
+  .readfig .rf-k{color:#d6e2f7;font-weight:500}
+
   /* ---------- hero ---------- */
   .hero{min-height:100svh;display:grid;place-items:center;padding-top:110px;padding-bottom:70px;text-align:center}
   .hero-inner{max-width:900px;margin-inline:auto}
@@ -715,6 +729,11 @@
   :root[data-theme="paper"] .opt.wrong{background:rgba(244,63,94,.13);border-color:rgba(190,18,60,.5)}
   :root[data-theme="paper"] .opt.wrong .k{border-color:rgba(190,18,60,.6);color:#a11238}
   :root[data-theme="paper"] .opt:hover{border-color:rgba(14,116,144,.5);background:#fbfaf6}
+  :root[data-theme="paper"] .readfig{background:rgba(22,27,41,.035);border-color:rgba(22,27,41,.12)}
+  :root[data-theme="paper"] .readfig summary{color:#3d4759}
+  :root[data-theme="paper"] .readfig summary:hover{color:#0b1220}
+  :root[data-theme="paper"] .readfig p{color:#4b5568}
+  :root[data-theme="paper"] .readfig .rf-k{color:#1a2233}
   :root[data-theme="paper"] .tick{color:#6b7488}
   :root[data-theme="paper"] .tick i{background:rgba(22,27,41,.25)}
   :root[data-theme="paper"] .rdot{background:#0e7490;box-shadow:0 0 0 3px rgba(14,116,144,.16)}
@@ -904,6 +923,13 @@
     footer{margin-top:14pt;border-top:1px solid #e2e2e2;padding-top:8pt}
     footer p,.srcbox li{font-size:8.5pt}
     .qopts,.opts,.dots,.qfoot{display:none!important}
+    .readfig{display:block!important;border:1px solid #e2e2e2!important;padding:4pt 9pt!important;
+      margin:5pt 0 0!important;border-radius:3pt!important;break-inside:avoid}
+    .readfig summary{display:block!important;padding:2pt 0!important;font-size:8.5pt!important;letter-spacing:.04em}
+    .readfig summary::before{content:""!important}
+    .readfig p{display:block!important;font-size:8.6pt!important;line-height:1.62!important;margin:0 0 4pt!important}
+    .readfig .rf-tag{display:none!important}
+    .scale-stage,.solar-stage,.ladviz{display:none!important}
   }
 </style>
 </head>
@@ -986,6 +1012,11 @@
         </div>
       </div>
 
+      <details class="readfig reveal">
+        <summary><span class="rf-tag">读图</span><span class="rf-k">尺度之旅</span>：这张图在讲什么？</summary>
+        <p>画面是一条对数尺度的旅程。视野从约 1 米见方（一个人）出发，每向右拖动一档，视野宽度乘以约 10，依次经过房间、街区、城市、地球、地月系统、太阳系、邻近恒星、银河系、本星系群和宇宙网，最后到达直径约 930 亿光年的可观测宇宙——全程约 26.6 个数量级。画面左侧同时显示当前视野宽度，以及光走完这段距离需要多久：从纳秒级一路增加到 930 亿年。拖动下方滑杆或点击刻度即可移动。</p>
+      </details>
+
       <div class="sliderbox reveal">
         <input type="range" id="scaleSlider" min="0" max="26.64" step="0.02" value="0.2" aria-label="调整观察尺度">
         <div class="ticks" id="scaleTicks"></div>
@@ -1044,6 +1075,11 @@
           <div class="planet-row" id="planetRow"></div>
         </aside>
       </div>
+
+      <details class="readfig reveal">
+        <summary><span class="rf-tag">读图</span><span class="rf-k">太阳系站位</span>：角度是真的，半径不是</summary>
+        <p>这是一张俯视太阳系的示意图：中心是太阳，八颗行星沿椭圆轨道绕行。行星的方位角（日心黄经）由 JPL 近似轨道根数按所选日期实时计算，所以拖动日期滑杆时，它们会走到那一天的真实位置；轨道半径和行星圆点的大小都做了非线性压缩，否则海王星会把水星挤成看不见的一个点。右侧面板显示当前选中行星的名称、黄经和距日距离，图例里也标明了这一点。</p>
+      </details>
     </div>
   </section>
 
@@ -1107,6 +1143,10 @@
           </div>
           <canvas id="hrCanvas" role="img" aria-label="赫罗图：恒星温度与光度的关系，当前质量对应的恒星位置"></canvas>
           <p class="hrcap" id="hrCap">拖动上面的质量滑块，看这颗星落在哪里。把鼠标移到点上看它是什么星。</p>
+          <details class="readfig">
+            <summary><span class="rf-tag">读图</span><span class="rf-k">赫罗图</span>：横轴温度，纵轴光度</summary>
+            <p>横轴是表面温度，<b>向右更冷</b>（约 3,000 K 到 30,000 K）；纵轴是光度，按对数排列，从太阳的万分之一到十万倍。约一百个灰点代表太阳附近的恒星，15 个带名字的亮点是太阳、天狼星 A、参宿四这样的熟面孔。大多数恒星挤在从左上到右下的一条对角线上，叫主序带。金色标记是当前质量对应的恒星：拖动质量滑杆时它沿主序带移动——质量越大越靠左上（更热、更亮），越小越靠右下（更冷、更暗）。</p>
+          </details>
         </div>
         <div class="seg" id="starSeg">
           <button class="on" data-path="low">类太阳恒星</button>
@@ -1240,6 +1280,10 @@
             <span><b id="expD">×1.00</b>所有距离</span>
           </div>
           <p class="exp-note">每个格子都在变大，所以任意两个星系都在互相远离——没有中心，也没有边缘。站在任何一个星系上看，别的星系都在退行，而且越远的退得越快。</p>
+          <details class="readfig">
+            <summary><span class="rf-tag">读图</span><span class="rf-k">膨胀的网格</span>：格子本身就是空间</summary>
+            <p>交点代表空间中的位置，格线代表空间本身。把「把时钟拨回」滑杆向左拖，网格会整体收缩，星系之间的间距按尺度因子等比变小；拖到最右是今天，格子最大。图上没有中心点——无论盯住哪个交点，周围的格子都在远离它。这说明膨胀发生在空间内部，而不是从一个中心向外炸开；也解释了为什么可观测宇宙的直径（930 亿光年）会大于宇宙的年龄（138 亿年）。</p>
+          </details>
         </div>
 
         <div class="exp-card">
@@ -1300,6 +1344,10 @@
           <div class="ladviz"><canvas id="parCanvas" role="img" aria-label="三角视差示意图：地球在两个季节看到同一颗恒星的偏移"></canvas></div>
           <div class="ladctl"><label for="parSlider">距离</label><input type="range" id="parSlider" min="1" max="100" step="1" value="10" aria-label="恒星距离（秒差距）"><b id="parRead">10 pc</b></div>
           <p class="lad-out" id="parOut"></p>
+          <details class="readfig">
+            <summary><span class="rf-tag">读图</span><span class="rf-k">三角视差</span>：半年走一个来回</summary>
+            <p>太阳在中央，地球在地球轨道上相隔半年的两个位置之间切换，近处的一颗恒星相对更远的背景星发生横向偏移。偏移角的一半就是视差角；恒星越远，偏移越小。右侧读数给出当前距离对应的视差角（单位：角秒）。天文学家用地球轨道半径当基线，量出这个极小的角度，就能算出最近的恒星距离——1 秒差距就是视差为 1 角秒的距离，约 3.26 光年。</p>
+          </details>
         </div>
 
         <div class="ladcard">
@@ -1327,6 +1375,10 @@
           <div class="ladviz"><canvas id="cmbCanvas" role="img" aria-label="宇宙微波背景温度涨落示意图"></canvas></div>
           <div class="ladctl"><label for="cmbSlider">放大差异</label><input type="range" id="cmbSlider" min="1" max="60" step="1" value="12" aria-label="温度涨落放大倍数"><b id="cmbRead">×12</b></div>
           <p class="lad-out" id="cmbOut"></p>
+          <details class="readfig">
+            <summary><span class="rf-tag">读图</span><span class="rf-k">微波背景</span>：138 亿年前的婴儿照</summary>
+            <p>一张全天分布图：颜色代表宇宙微波背景的温度，平均约 2.725 K，冷暖差异只有约十万分之一。滑杆放大的是这层差异的幅度，不是温度本身；倍数越高，斑驳的冷暖斑块越明显。这些斑块是 138 亿年前宇宙还是一片炽热等离子体时的密度起伏——密一点的地方后来长成了星系和星系团，稀一点的地方留下巨大的空洞。</p>
+          </details>
         </div>
       </div>
 
@@ -1353,6 +1405,10 @@
           <canvas id="exoCanvas" role="img" aria-label="系外行星累计确认数量的增长曲线"></canvas>
           <div class="exo-ctl"><label for="exoYear">年份</label><input type="range" id="exoYear" min="1995" max="2025" step="1" value="2025" aria-label="年份"><b id="exoRead">2025</b></div>
           <p class="exo-note" id="exoNote"></p>
+          <details class="readfig">
+            <summary><span class="rf-tag">读图</span><span class="rf-k">发现曲线</span>：三十年，从 1 到近 6000</summary>
+            <p>一条累计计数曲线：横轴是年份（1995–2025），纵轴是已确认的系外行星总数。1995 年从 1 颗起步；2009 年开普勒升空后曲线明显变陡，它用凌星法盯住一小片天区，一口气贡献了两千多颗；2018 年 TESS 接棒，转向离我们最近的亮星。拖动年份滑杆，曲线上的标记会沿曲线移动，下方文字讲那一年发生了什么。</p>
+          </details>
         </div>
         <div class="exocard">
           <h4>它们从恒星前面走过</h4>
@@ -1362,6 +1418,10 @@
             <div class="miniseg" id="trSeg"><button class="on" data-k="jup" type="button">木星</button><button data-k="earth" type="button">地球</button></div>
             <b id="trDepth" style="margin-left:auto">亮度降 1.0%</b>
           </div>
+          <details class="readfig">
+            <summary><span class="rf-tag">读图</span><span class="rf-k">凌星</span>：一条浅浅的凹口</summary>
+            <p>上半部分是一颗恒星和从它前方经过的行星，下半部分是亮度随时间变化的曲线。行星挡住恒星的圆面时，总亮度掉下去，形成一条浅浅的凹口；行星越大，凹得越深。木星大小的行星让太阳暗约 1%，地球只让太阳暗 0.0084%——图上的纵轴按各自深度单独放大了，所以两种情况看起来差不多深，但标签给的是真实数值。真实观测里，这么小的信号要反复叠加几百次才能确认。</p>
+          </details>
         </div>
       </div>
 
@@ -3824,6 +3884,17 @@
     });
     paint();
   })();
+  /* 打印时展开「读图」说明：canvas 不进 PDF，文字替代就是它们的替身 */
+  window.addEventListener("beforeprint",function(){
+    document.querySelectorAll(".readfig").forEach(function(d){
+      if(!d.open){ d.setAttribute("data-reopen","1"); d.open=true; }
+    });
+  });
+  window.addEventListener("afterprint",function(){
+    document.querySelectorAll('.readfig[data-reopen="1"]').forEach(function(d){
+      d.open=false; d.removeAttribute("data-reopen");
+    });
+  });
 })();
 </script>
 </body>
