@@ -376,6 +376,27 @@
   :root[data-theme="paper"] .installrow span{color:#4b5568}
   :root[data-theme="paper"] .installrow span b{color:#101523}
 
+  /* ---------- share card ---------- */
+  .sharemod{position:fixed;inset:0;z-index:240;display:grid;place-items:center;padding:22px;
+    background:rgba(2,4,10,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .sharemod[hidden]{display:none}
+  .sharebox{width:min(1040px,96vw);max-height:92vh;overflow:auto;background:#090f22;border:1px solid var(--line);
+    border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .sharehead{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+  .sharehead h3{margin:0;font-size:13.5px;font-weight:600;letter-spacing:.05em;color:#dfe9ff}
+  .sharebox img{width:100%;height:auto;border-radius:10px;display:block;background:#04060f}
+  .sharefoot{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:0 4px 2px}
+  .sharefoot .note{margin-right:auto;font-size:12px;color:var(--muted);line-height:1.5}
+  .sharebox .btn{padding:9px 17px;font-size:12.5px}
+  .sharebox .gclose{position:static}
+  :root[data-theme="paper"] .sharebox{background:#fff;border-color:rgba(22,27,41,.14)}
+  :root[data-theme="paper"] .sharehead h3{color:#101523}
+  @media(max-width:700px){
+    .sharemod{padding:10px}
+    .sharebox{padding:10px;gap:9px;max-height:94vh}
+    .sharefoot .note{flex-basis:100%;margin:0 0 2px}
+  }
+
   /* reveal */
   .reveal{opacity:0;transform:translateY(20px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
@@ -1063,6 +1084,7 @@
           <input type="range" id="solRange" min="0" max="109938" step="1" value="0" aria-label="观测日期">
           <input type="date" id="solDate" min="1800-01-01" max="2100-12-31" aria-label="选择观测日期">
           <button class="chip" id="solToday" type="button">今天</button>
+          <button class="chip" id="shareSolar" type="button">分享星图 ⤴</button>
         </div>
       </div>
 
@@ -1554,6 +1576,22 @@
       <button class="tskip" id="tourSkip">跳过，直接细看</button>
     </div>
     <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+  </div>
+</div>
+
+<div class="sharemod" id="shareMod" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+  <div class="sharebox">
+    <div class="sharehead">
+      <h3 id="shareTitle">分享这张星图</h3>
+      <button class="gclose" id="shareClose" type="button" aria-label="关闭分享卡片">✕</button>
+    </div>
+    <img id="shareImg" alt="分享卡片：所选日期的太阳系行星站位">
+    <div class="sharefoot">
+      <span class="note" id="shareNote">1200 × 630 PNG，发群里或存成壁纸都行</span>
+      <button class="btn ghost" id="shareCopy" type="button">复制图片</button>
+      <button class="btn ghost" id="shareNative" type="button" hidden>系统分享</button>
+      <button class="btn primary" id="shareDownload" type="button">下载 PNG</button>
+    </div>
   </div>
 </div>
 
@@ -2098,7 +2136,7 @@
         solCtx.beginPath(); solCtx.ellipse(cx,cy,rr,ry,0,0,TAU); solCtx.stroke();
       }
       const q=posOf(p.id,solDay), ang=q.lon*Math.PI/180;
-      const px=cx+Math.cos(ang)*rr, py=cy+Math.sin(ang)*ry;
+      const px=cx+Math.cos(ang)*rr, py=cy-Math.sin(ang)*ry;
       hits.push({i:i,x:px,y:py,r:Math.max(18,p.r*1.8)});
       glow(solCtx,px,py,p.r*2.6,p.color+"55",1);
       solCtx.fillStyle=p.color;
@@ -2208,6 +2246,169 @@
   $("#toggleLabels").addEventListener("click",function(e){
     showLabels=!showLabels; e.currentTarget.classList.toggle("on",showLabels);
   });
+
+  /* ================= 分享卡片 ================= */
+  (function(){
+    const mod=$("#shareMod"), img=$("#shareImg"), note=$("#shareNote"),
+          dl=$("#shareDownload"), cp=$("#shareCopy"), nat=$("#shareNative"),
+          openBtn=$("#shareSolar"), closeBtn=$("#shareClose");
+    if(!mod||!openBtn) return;
+    let blob=null, fileName="cosmos.png", lastFocus=null, objUrl="";
+
+    function rng(seed){ let s=seed>>>0; return function(){ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+
+    function drawCard(day){
+      const W=1200,H=630, cv=document.createElement("canvas");
+      cv.width=W; cv.height=H;
+      const c=cv.getContext("2d");
+      const FONT="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,-apple-system,sans-serif";
+
+      c.fillStyle="#04060f"; c.fillRect(0,0,W,H);
+      let g=c.createRadialGradient(120,40,0,120,40,820);
+      g.addColorStop(0,"rgba(124,58,237,.40)"); g.addColorStop(.5,"rgba(76,29,149,.14)"); g.addColorStop(1,"rgba(4,6,15,0)");
+      c.fillStyle=g; c.fillRect(0,0,W,H);
+      g=c.createRadialGradient(1080,90,0,1080,90,660);
+      g.addColorStop(0,"rgba(14,116,144,.36)"); g.addColorStop(1,"rgba(4,6,15,0)");
+      c.fillStyle=g; c.fillRect(0,0,W,H);
+
+      const rnd=rng(day+20261117);
+      for(let i=0;i<150;i++){
+        const x=rnd()*W, y=rnd()*H, r=rnd()*1.6+.3, a=(rnd()*.55+.12).toFixed(2);
+        c.fillStyle="rgba(223,233,255,"+a+")";
+        c.beginPath(); c.arc(x,y,r,0,TAU2); c.fill();
+      }
+
+      // 品牌
+      c.fillStyle="#7dd3fc";
+      c.beginPath(); c.arc(68,66,7,0,TAU2); c.fill();
+      c.fillStyle="rgba(207,216,234,.9)"; c.font="600 15px "+FONT;
+      c.fillText("COSMOS · 宇宙漫游指南", 88, 72);
+
+      // 日期与标题
+      const dateStr=cnOf(day);
+      c.fillStyle="#ffffff"; c.font="600 52px "+FONT;
+      c.fillText(dateStr, 62, 185);
+      c.fillStyle="rgba(154,168,196,.95)"; c.font="21px "+FONT;
+      c.fillText("那天的太阳系，行星在这里", 64, 228);
+      c.fillStyle="rgba(154,168,196,.6)"; c.font="14px "+FONT;
+      c.fillText("角度按 JPL 近似轨道根数的真实星历计算", 64, 258);
+
+      // 右上方星图
+      const cx=858, cy=352, R=250;
+      function rr(a){ return (0.155+0.845*Math.pow(a/30.07,0.42))*R; }
+      const panels=PLANETS;
+      // 轨道
+      for(let i=0;i<panels.length;i++){
+        const p=panels[i], rx=rr(p.a), ry=rx*0.56;
+        c.strokeStyle=i===selected?"rgba(125,211,252,.5)":"rgba(125,211,252,.13)";
+        c.lineWidth=i===selected?1.6:1;
+        c.beginPath(); c.ellipse(cx,cy,rx,ry,0,0,TAU2); c.stroke();
+      }
+      // 太阳
+      glow(c,cx,cy,54,"rgba(251,191,36,.30)",1);
+      glow(c,cx,cy,26,"rgba(255,220,140,.6)",1);
+      c.fillStyle="#ffeeb0";
+      c.beginPath(); c.arc(cx,cy,12,0,TAU2); c.fill();
+
+      // 行星
+      for(let i=0;i<panels.length;i++){
+        const p=panels[i], rx=rr(p.a), ry=rx*0.56;
+        const q=posOf(p.id,day), ang=q.lon*Math.PI/180;
+        const px=cx+Math.cos(ang)*rx, py=cy-Math.sin(ang)*ry;
+        const pr=Math.max(4,p.r*1.55);
+        glow(c,px,py,pr*2.6,p.color+"55",1);
+        c.fillStyle=p.color;
+        c.beginPath(); c.arc(px,py,pr,0,TAU2); c.fill();
+        if(p.id==="saturn"){
+          c.strokeStyle="rgba(230,213,168,.7)"; c.lineWidth=1.8;
+          c.beginPath(); c.ellipse(px,py,pr*1.9,pr*0.62,0.42,0,TAU2); c.stroke();
+        }
+        if(i===selected){
+          c.strokeStyle="rgba(255,255,255,.75)"; c.lineWidth=1.6;
+          c.beginPath(); c.arc(px,py,pr+7,0,TAU2); c.stroke();
+        }
+      }
+
+      // 左下方读数
+      const sp=PLANETS[selected], sq=posOf(sp.id,day);
+      c.fillStyle=sp.color;
+      c.beginPath(); c.arc(72,492,6,0,TAU2); c.fill();
+      c.fillStyle="#e9eef9"; c.font="600 20px "+FONT;
+      c.fillText(sp.cn+" · 黄经 "+sq.lon.toFixed(1)+"° · 距日 "+sq.r.toFixed(3)+" AU", 88, 499);
+      c.fillStyle="rgba(154,168,196,.72)"; c.font="15px "+FONT;
+      c.fillText("八颗行星按当天真实日心位置就位；轨道半径经过压缩，角度不变。", 64, 536);
+      c.fillStyle="#7dd3fc"; c.font="600 15px "+FONT;
+      c.fillText("szluyu99.github.io/cosmos-guide", 64, 592);
+
+      // 右下角小字
+      c.fillStyle="rgba(154,168,196,.45)"; c.font="13px "+FONT; c.textAlign="right";
+      c.fillText("拖动日期，看任意一天的行星站位", W-56, 592);
+      c.textAlign="left";
+      return cv;
+    }
+
+    function open(){
+      lastFocus=document.activeElement;
+      const cv=drawCard(solDay);
+      fileName="cosmos-"+isoOf(solDay)+".png";
+      if(objUrl) URL.revokeObjectURL(objUrl);
+      blob=null;
+      cv.toBlob(function(b){
+        blob=b;
+        objUrl=URL.createObjectURL(b);
+        img.src=objUrl;
+        img.alt=cnOf(solDay)+"的太阳系行星站位分享卡片";
+      },"image/png");
+      mod.hidden=false;
+      document.body.style.overflow="hidden";
+      note.textContent="1200 × 630 PNG，发群里或存成壁纸都行";
+      setTimeout(function(){ dl.focus(); },80);
+    }
+    function close(){
+      mod.hidden=true;
+      document.body.style.overflow="";
+      if(lastFocus&&lastFocus.focus) lastFocus.focus();
+    }
+    function download(){
+      if(!blob) return;
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download=fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); },5000);
+      note.textContent="已开始下载 · "+fileName;
+    }
+    async function copy(){
+      if(!blob) return;
+      try{
+        if(!navigator.clipboard||!window.ClipboardItem) throw new Error("no clipboard");
+        await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+        note.textContent="已复制到剪贴板，直接粘贴即可";
+      }catch(e){
+        note.textContent="这个浏览器不允许直接复制图片，改为下载";
+        download();
+      }
+    }
+    function nativeShare(){
+      if(!blob) return;
+      const f=new File([blob],fileName,{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        navigator.share({files:[f],title:"宇宙漫游指南",text:cnOf(solDay)+"的太阳系"}).catch(function(){});
+      }
+    }
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[new File([new Blob()],"x.png",{type:"image/png"})]})) nat.hidden=false;
+    }catch(e){}
+
+    openBtn.addEventListener("click",open);
+    closeBtn.addEventListener("click",close);
+    mod.addEventListener("click",function(e){ if(e.target===mod) close(); });
+    dl.addEventListener("click",download);
+    cp.addEventListener("click",copy);
+    nat.addEventListener("click",nativeShare);
+    document.addEventListener("keydown",function(e){
+      if(!mod.hidden&&e.key==="Escape"){ e.preventDefault(); close(); }
+    });
+  })();
 
   /* ================= ERAS ================= */
   let eraSink=null, daySink=null;
