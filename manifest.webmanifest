@@ -44,5 +44,21 @@
       "url": "./?m=calendar",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
+  ],
+  "screenshots": [
+    {
+      "src": "docs/img/hero.jpg",
+      "sizes": "1200x750",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "首屏：你在这里"
+    },
+    {
+      "src": "docs/img/solar.jpg",
+      "sizes": "1200x791",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "太阳系：按真实星历就位"
+    }
   ]
 }

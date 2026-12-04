@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://szluyu99.github.io/cosmos-guide/sitemap.xml

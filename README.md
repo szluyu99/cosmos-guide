@@ -72,4 +72,7 @@ python3 -m http.server 8000
 
 ## 许可
 
-文字与图表内容可自由转载，注明出处即可；代码部分（HTML/CSS/JS）如要复用，建议按 MIT 处理——目前仓库还没有 LICENSE 文件，需要的话我可以补一个。
+- 代码部分（HTML / CSS / JavaScript、Service Worker）：[MIT](LICENSE)
+- 正文、图表与截图：[CC BY-SA 4.0](LICENSE-CONTENT.md)，转载或修改请署名并以相同许可共享
+
+天文数据本身来自 NASA、ESA、Planck、IAU 等机构的公开结果，不受上述许可限制。

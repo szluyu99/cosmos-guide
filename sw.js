@@ -4,7 +4,7 @@
  *  - 静态资源：缓存优先，同时后台更新
  * 改版本号即可让所有旧缓存在下次访问时清掉。
  */
-const VERSION = "cosmos-v1";
+const VERSION = "cosmos-v2";
 const SHELL = [
   "./",
   "./index.html",
