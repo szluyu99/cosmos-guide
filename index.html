@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>宇宙漫游指南 · 从 1 米到 930 亿光年</title>
 <meta name="description" content="一份可以拖动、点击、缩放的可视化宇宙说明书：尺度之旅、太阳系、宇宙简史、恒星的一生、宇宙的成分、把 138 亿年压成一年的宇宙日历，以及让星系彼此远离的宇宙膨胀与红移。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04060f">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="宇宙漫游">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
 <style>
   *,*::before,*::after{box-sizing:border-box}
@@ -356,6 +363,18 @@
   .num{font-variant-numeric:tabular-nums}
   footer .sig{margin-top:34px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#4d5a75}
+
+  /* ---------- pwa install ---------- */
+  .installrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:26px 0 6px;
+    padding:12px 16px;border:1px solid rgba(125,211,252,.18);border-radius:14px;
+    background:linear-gradient(100deg,rgba(125,211,252,.06),rgba(167,139,250,.05))}
+  .installrow[hidden]{display:none}
+  .installrow .btn{padding:9px 18px;font-size:12.5px}
+  .installrow span{font-size:12px;color:#8fa2c2;line-height:1.6}
+  .installrow span b{color:#dfe9ff;font-weight:500}
+  :root[data-theme="paper"] .installrow{background:rgba(14,116,144,.05);border-color:rgba(22,27,41,.12)}
+  :root[data-theme="paper"] .installrow span{color:#4b5568}
+  :root[data-theme="paper"] .installrow span b{color:#101523}
 
   /* reveal */
   .reveal{opacity:0;transform:translateY(20px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
@@ -1496,6 +1515,10 @@
         <li><b>299 792.458 km/s</b>光速 · IAU 定义值（精确值）</li>
       </ul>
       <p class="srcnote">页面取科普常用值。同一个物理量用不同方法测量会有一两个百分点的差异——这不是笔误，而是目前观测精度的一部分。</p>
+    </div>
+    <div class="installrow" id="installRow" hidden>
+      <button class="btn ghost" id="installBtn" type="button">⤓ 安装到桌面 / 手机</button>
+      <span>装好后可以<b>离线打开</b>，像 App 一样全屏阅读。不支持一键安装的浏览器，可以用菜单里的「添加到主屏幕」。</span>
     </div>
     <div class="sig"><span>Cosmos · a field guide</span><span>Made for curious eyes</span></div>
   </div>
@@ -3884,6 +3907,36 @@
     });
     paint();
   })();
+  /* ================= PWA / 离线 ================= */
+  (function(){
+    const row=document.getElementById("installRow"), btn=document.getElementById("installBtn");
+    let deferred=null;
+    window.addEventListener("beforeinstallprompt",function(e){
+      e.preventDefault(); deferred=e;
+      if(row) row.hidden=false;
+    });
+    if(btn) btn.addEventListener("click",function(){
+      if(!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.then(function(){
+        deferred=null;
+        if(row) row.hidden=true;
+      }).catch(function(){});
+    });
+    window.addEventListener("appinstalled",function(){
+      deferred=null;
+      if(row) row.hidden=true;
+    });
+    if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+      window.addEventListener("load",function(){
+        navigator.serviceWorker.register("./sw.js").catch(function(){});
+      });
+    }
+    if(new URLSearchParams(location.search).get("tour")==="1"){
+      setTimeout(function(){ openTour(); },500);
+    }
+  })();
+
   /* 打印时展开「读图」说明：canvas 不进 PDF，文字替代就是它们的替身 */
   window.addEventListener("beforeprint",function(){
     document.querySelectorAll(".readfig").forEach(function(d){

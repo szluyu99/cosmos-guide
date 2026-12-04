@@ -1,0 +1,48 @@
+{
+  "name": "宇宙漫游指南 · 从 1 米到 930 亿光年",
+  "short_name": "宇宙漫游",
+  "description": "一份可以拖动、点击、缩放的可视化宇宙说明书：尺度之旅、太阳系、宇宙简史、恒星的一生、宇宙的成分、宇宙日历、膨胀与红移、观测方法、系外行星。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04060f",
+  "theme_color": "#04060f",
+  "categories": ["education", "science", "books"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "30 秒速览",
+      "short_name": "速览",
+      "url": "./?tour=1",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "宇宙日历",
+      "short_name": "日历",
+      "url": "./?m=calendar",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
